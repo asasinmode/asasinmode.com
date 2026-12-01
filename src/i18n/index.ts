@@ -3,14 +3,15 @@ import en from './locales/en.json';
 import pl from './locales/pl.json';
 
 export const LOCALES = [
-	{ code: 'en', language: 'en-US', name: 'English' },
 	{ code: 'pl', language: 'pl-PL', name: 'Polski' },
+	{ code: 'en', language: 'en-US', name: 'English' },
 ] as const;
 
 export type Locale = (typeof LOCALES)[number]['code'];
 export type LocaleConfig = (typeof LOCALES)[number];
 
-export const DEFAULT_LOCALE: Locale = 'en';
+export const DEFAULT_LOCALE: Locale = 'pl';
+export const FALLBACK_LOCALE: Locale = 'en';
 
 type Messages = typeof en;
 
@@ -110,8 +111,8 @@ export function splitRichText(template: string): RichTextPart[] {
 }
 
 export function createTranslator<T extends Record<string, Record<string, unknown>>>(scopedDictionaries: T, locale: Locale) {
-	const active = scopedDictionaries[locale] ?? scopedDictionaries[DEFAULT_LOCALE];
-	const fallback = scopedDictionaries[DEFAULT_LOCALE];
+	const active = scopedDictionaries[locale] ?? scopedDictionaries[FALLBACK_LOCALE];
+	const fallback = scopedDictionaries[FALLBACK_LOCALE];
 
 	function lookup(key: string): unknown {
 		const value = getByPath(active, key);

@@ -8,7 +8,7 @@
 
 ## Architecture & Conventions
 
-- **Routing & i18n:** Built-in Astro i18n (`locales: ['en', 'pl']`, `defaultLocale: 'en'`, `prefixDefaultLocale: false`) with single-template `src/pages/[...locale]/` routes — do not duplicate pages per locale.
+- **Routing & i18n:** Built-in Astro i18n (`locales: ['pl', 'en']`, `defaultLocale: 'pl'`, `prefixDefaultLocale: false`) with single-template `src/pages/[...locale]/` routes — do not duplicate pages per locale.
   - Translations live in `src/i18n/locales/` (`en.json`, `pl.json`, and dev-only `cv.json`) and are accessed via `src/i18n/index.ts` (`useTranslations`, `createTranslator`, `t`, `tParts`, `tList`, with fallback to `en`).
   - HTML `lang` uses full tags (`en-US` / `pl-PL`), which CSS (`:root[lang='pl-PL']`) and `skinIsEn()` depend on.
 - **Dev-Only CV Route:** `src/pages/[...locale]/cv.astro` returns `[]` from `getStaticPaths()` when `!import.meta.env.DEV`, ensuring no CV HTML, `src/styles/cv.css`, or `src/i18n/locales/cv.json` is emitted into `dist/`.
