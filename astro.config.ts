@@ -2,7 +2,7 @@ import { defineConfig, envField, fontProviders } from 'astro/config';
 import fluidVariables from './astro-fluid-variables';
 
 export default defineConfig({
-	site: 'https://asasinmode.com',
+	site: 'https://sperek.pl',
 	integrations: [
 		fluidVariables({
 			maxViewport: 1440,

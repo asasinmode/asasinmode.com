@@ -1,7 +1,7 @@
 ---
 import { Font } from 'astro:assets';
 import type { Locale } from '../i18n';
-import { getLocaleConfig, getSwitchLocalePath, LOCALES } from '../i18n';
+import { DEFAULT_LOCALE, getLocaleConfig, getSwitchLocalePath, LOCALES } from '../i18n';
 import '../styles/index.css';
 import '../styles/reset.css';
 import '../skins/default.css';
@@ -14,7 +14,7 @@ interface Props {
 
 const { locale, title = 'Stanisław Perek', noindex = false } = Astro.props;
 const localeConfig = getLocaleConfig(locale);
-const site = Astro.site ?? new URL('https://asasinmode.com');
+const site = Astro.site ?? new URL('https://sperek.pl');
 ---
 
 <!doctype html>
@@ -40,7 +40,9 @@ const site = Astro.site ?? new URL('https://asasinmode.com');
 		<link rel="icon" href="/favicon_dark.svg" media="(prefers-color-scheme: dark)" type="image/svg+xml" />
 		<link rel="icon" href="/favicon.ico" />
 		<link rel="icon" href="/favicon_dark.ico" media="(prefers-color-scheme: dark)" />
+		{!noindex && <link rel="canonical" href={new URL(Astro.url.pathname, site).href} />}
 		{!noindex && LOCALES.map((entry) => <link rel="alternate" hreflang={entry.language} href={new URL(getSwitchLocalePath(Astro.url.pathname, entry.code), site).href} />)}
+		{!noindex && <link rel="alternate" hreflang="x-default" href={new URL(getSwitchLocalePath(Astro.url.pathname, DEFAULT_LOCALE), site).href} />}
 		<slot name="head" />
 	</head>
 	<body>
