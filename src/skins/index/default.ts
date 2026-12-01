@@ -200,6 +200,7 @@ function randomInt(min: number, max: number) {
 }
 
 class Drop {
+	private static hueIncrement = 0;
 	private colorPrefix;
 	private timeAlive;
 	public color;
@@ -217,8 +218,8 @@ class Drop {
 	) {
 		this.timeAlive = 0;
 
-		const hue = randomInt(0, 11) * 30;
-		this.colorPrefix = `hsl(${hue} 100% 50%`;
+		const hue = (++Drop.hueIncrement * 137.508) % 360;
+		this.colorPrefix = `oklch(0.7 0.5 ${hue.toFixed(4)}`;
 		this.color = `${this.colorPrefix})`;
 	}
 
