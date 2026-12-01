@@ -1,0 +1,71 @@
+---
+import VCombobox from './VCombobox.astro';
+---
+
+<div id="theme-controls">
+	<VCombobox id="color-scheme" label="theme:" options={['light', 'auto', 'dark']} value="auto" />
+</div>
+
+<script>
+	const combobox = document.getElementById('color-scheme');
+
+	function syncCombobox(name: string) {
+		if (!combobox) {
+			return;
+		}
+		combobox.dataset.value = name;
+		combobox.dispatchEvent(new CustomEvent('combobox-set', { detail: { value: name } }));
+	}
+
+	function setColorScheme(name: string) {
+		localStorage.setItem('color-scheme', name);
+		document.documentElement.dataset.colorScheme = name;
+		window.skinUpdateColorScheme?.();
+	}
+
+	const initialScheme = document.documentElement.dataset.colorScheme || 'auto';
+	syncCombobox(initialScheme);
+
+	combobox?.addEventListener('combobox-change', (event: Event) => {
+		const value = (event as CustomEvent<{ value?: string }>).detail?.value;
+		if (typeof value === 'string') {
+			setColorScheme(value);
+		}
+	});
+
+	window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ({ matches }) => {
+		const nextScheme = matches ? 'dark' : 'light';
+		setColorScheme(nextScheme);
+		syncCombobox(nextScheme);
+	});
+</script>
+
+<style is:global>
+	@layer component {
+		.theme-ctrls-group {
+			display: flex;
+			column-gap: 0.4em;
+			font-size: 1.5rem;
+		}
+
+		#color-scheme-listbox li {
+			cursor: pointer;
+		}
+
+		.theme-ctrls-group button,
+		#color-scheme-listbox li {
+			color: currentColor;
+			text-decoration-line: none;
+
+			&:hover,
+			&:focus-visible {
+				text-decoration-line: underline;
+			}
+		}
+
+		.theme-ctrls-group button[aria-pressed='true'],
+		#color-scheme-listbox li[aria-selected='true'] {
+			color: var(--clr-rainbow);
+		}
+	}
+</style>

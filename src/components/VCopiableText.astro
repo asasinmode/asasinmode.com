@@ -1,0 +1,69 @@
+---
+import type { Locale } from '../i18n';
+import { useTranslations } from '../i18n';
+
+interface Props {
+	text: string;
+	locale: Locale;
+}
+
+const { text, locale } = Astro.props;
+const { t } = useTranslations(locale);
+---
+
+<button type="button" class="v-copiable-text" data-copiable-text={text} data-label-copy={t('copy')} data-label-copied={t('copied')}>
+	{text}
+	<span class="info" aria-live="polite">
+		<span class="copy">{t('copy')}</span>
+	</span>
+</button>
+
+<script>
+	for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copiable-text]')) {
+		const info = button.querySelector<HTMLElement>('.info');
+		const copyLabel = button.querySelector<HTMLElement>('.copy');
+
+		function resetInfo() {
+			if (copyLabel) {
+				copyLabel.textContent = button.dataset.labelCopy ?? '';
+			}
+			info?.setAttribute('aria-live', 'polite');
+		}
+
+		button.addEventListener('click', async () => {
+			await navigator.clipboard.writeText(button.dataset.copiableText ?? '');
+			if (copyLabel) {
+				copyLabel.textContent = button.dataset.labelCopied ?? '';
+			}
+			info?.removeAttribute('aria-live');
+		});
+
+		button.addEventListener('mouseleave', resetInfo);
+		button.addEventListener('blur', resetInfo);
+	}
+</script>
+
+<style is:global>
+	@layer component {
+		.v-copiable-text {
+			position: relative;
+
+			.info {
+				position: absolute;
+				left: 50%;
+				top: 0;
+				transform: translate(-50%, -100%);
+				background-color: var(--clr-page-bg);
+			}
+
+			.copy {
+				display: none;
+			}
+
+			&:hover .copy,
+			&:focus-visible .copy {
+				display: block;
+			}
+		}
+	}
+</style>

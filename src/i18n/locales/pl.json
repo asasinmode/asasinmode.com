@@ -1,0 +1,14 @@
+{
+	"error": {
+		"goBack": "Wróć",
+		"code": "Kod",
+		"message": "Wiadomość?",
+		"404": "Strona nieznaleziona: {url}"
+	},
+	"copy": "kopiuj",
+	"copied": "skopiowane!",
+	"index": {
+		"wip": "prace w toku",
+		"experience": "doświadczenie"
+	}
+}

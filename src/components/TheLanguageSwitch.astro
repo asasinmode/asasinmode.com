@@ -1,0 +1,28 @@
+---
+import type { Locale } from '../i18n';
+import { LOCALES, getSwitchLocalePath } from '../i18n';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<div id="language-switch">
+	{LOCALES.map((entry) => (
+		<a href={getSwitchLocalePath(Astro.url.pathname, entry.code)} class={entry.code === locale ? 'router-link-active' : undefined} aria-current={entry.code === locale ? 'page' : undefined}>
+			{entry.code}
+		</a>
+	))}
+</div>
+
+<style is:global>
+	@layer component {
+		#language-switch {
+			display: flex;
+			column-gap: 0.4em;
+			font-size: 1.5rem;
+		}
+	}
+</style>

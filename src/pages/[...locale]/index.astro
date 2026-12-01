@@ -1,0 +1,147 @@
+---
+import { Image } from 'astro:assets';
+import collectorThumbnail from '../../assets/images/home/collector_thumbnail.webp';
+import humbakThumbnail from '../../assets/images/home/humbak_thumbnail.webp';
+import warframeScraperThumbnail from '../../assets/images/home/warframe_scraper_thumbnail.webp';
+import wheelbarrowThumbnail from '../../assets/images/home/wheelbarrow_thumbnail.webp';
+import VCopiableText from '../../components/VCopiableText.astro';
+import { getLocale, getLocaleStaticPaths, useTranslations } from '../../i18n';
+import DefaultLayout from '../../layouts/DefaultLayout.astro';
+
+export const getStaticPaths = getLocaleStaticPaths;
+
+const locale = getLocale(Astro.params.locale);
+const { t, tParts, tList } = useTranslations(locale);
+const experienceCopes = tList('index.experienceList.copes');
+---
+
+<DefaultLayout locale={locale}>
+	<main>
+		<h1 id="name-header">
+			<span id="name-header-text">Stanisław Perek</span>
+		</h1>
+		<ul id="me-tokens">
+			<li>{t('index.tokens.webDeveloper')}</li>
+			<li>{t('index.tokens.programmer')}</li>
+			<li>{t('index.tokens.coding')}</li>
+		</ul>
+		<h2 id="stuff">
+			<span id="stuff-header-text">
+				{t('index.stuff.heading')}
+				<a class="section-anchor" href="#stuff">
+					<span aria-hidden="true">#</span>
+					<span class="sr-only">{t('index.stuff.anchorSrOnly')}</span>
+				</a>
+			</span>
+		</h2>
+		<ul id="stuff-list">
+			<li>
+				<h3 id="stuff-humbak">{t('index.stuff.humbak.title')}</h3>
+				<a href="https://github.com/asasinmode/humbak/?tab=readme-ov-file#humbak" target="_blank" rel="noopener noreferrer" class="no-underline" aria-labelledby="stuff-humbak"></a>
+				<p style="--size-stuff-max-w: 50ch">{t('index.stuff.humbak.description')}</p>
+				<Image src={humbakThumbnail} width={640} height={320} alt={t('index.stuff.humbak.alt')} />
+			</li>
+			<li>
+				<h3 id="stuff-wheelbarrow">{t('index.stuff.wheelbarrow.title')}</h3>
+				<a href="https://modrinth.com/mod/wheelbarrow" target="_blank" rel="noopener noreferrer" class="no-underline" aria-labelledby="stuff-wheelbarrow"></a>
+				<p>{t('index.stuff.wheelbarrow.description')}</p>
+				<Image src={wheelbarrowThumbnail} width={640} height={320} alt={t('index.stuff.wheelbarrow.alt')} />
+			</li>
+			<li>
+				<h3 id="stuff-warframe-scraper">{t('index.stuff.warframeScraper.title')}</h3>
+				<a
+					href="https://github.com/asasinmode/warframe-syndicate-offerings-scraper?tab=readme-ov-file#warframe-syndicate-offerings-price-scraper"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="no-underline"
+					aria-labelledby="stuff-warframe-scraper"
+				></a>
+				<p>{t('index.stuff.warframeScraper.description')}</p>
+				<Image src={warframeScraperThumbnail} width={640} height={320} alt={t('index.stuff.warframeScraper.alt')} style="object-position: left;" />
+			</li>
+			<li>
+				<h3 id="stuff-collector">{t('index.stuff.collector.title')}</h3>
+				<a href="https://github.com/asasinmode/collector/wiki#welcome-to-the-collector-wiki" target="_blank" rel="noopener noreferrer" class="no-underline" aria-labelledby="stuff-collector"></a>
+				<p style="--size-stuff-max-w: 45ch">{t('index.stuff.collector.description')}</p>
+				<Image src={collectorThumbnail} width={640} height={320} alt={t('index.stuff.collector.alt')} />
+			</li>
+		</ul>
+		<div id="stuff-note">
+			<p>{t('index.stuff.note1')}</p>
+			<p>{t('index.stuff.note2')}</p>
+		</div>
+		<h2 id="experience">
+			<span id="experience-header-text">
+				<span>{t('index.experience')}</span>
+				<a class="section-anchor" href="#experience">
+					<span aria-hidden="true">#</span>
+					<span class="sr-only">{t('index.experienceAnchorSrOnly')}</span>
+				</a>
+			</span>
+		</h2>
+		<ol id="experience-list">
+			<li>
+				{t('index.experienceList.school')} <span>2018-2022</span>
+			</li>
+			<li>
+				{t('index.experienceList.developer')} <span>2022-2025</span>
+			</li>
+			<li aria-live="polite" data-experience-cope data-copes={JSON.stringify(experienceCopes)}>
+				{experienceCopes[0]}
+				<button type="button" data-experience-cope-btn>
+					{t('index.experienceList.copeButton')}
+				</button>
+			</li>
+		</ol>
+		<h3 id="web-dev">{t('index.webDev.heading')}</h3>
+		<p>{t('index.webDev.p1')}</p>
+		<p>
+			{tParts('index.webDev.p2').map((part) =>
+				part.slot === 'link' ? (
+					<a target="_blank" rel="noopener noreferrer" href="https://adrianroselli.com/">
+						{t('index.webDev.adrianLink')}
+					</a>
+				) : (
+					part.text
+				),
+			)}
+		</p>
+		<h3 id="not-web-dev">{t('index.notWebDev.heading')}</h3>
+		<p>{tParts('index.notWebDev.p1').map((part) => (part.slot === 'that' ? <i>{t('index.notWebDev.p1That')}</i> : part.text))}</p>
+		<p>{t('index.notWebDev.p2')}</p>
+		<h2>{t('index.contact.heading')}</h2>
+		<p>
+			{tParts('index.contact.body').map((part) =>
+				part.slot === 'email' ? <a href="mailto:stanislaw.perek.ui@gmail.com">stanislaw.perek.ui@gmail.com</a> : part.slot === 'discord' ? <VCopiableText text="asasinmode" locale={locale} /> : part.text,
+			)}
+		</p>
+	</main>
+</DefaultLayout>
+
+<script>
+	import initIndexDefaultSkin from '../../skins/index/default';
+
+	initIndexDefaultSkin();
+
+	const copeItem = document.querySelector<HTMLLIElement>('[data-experience-cope]');
+	const copeButton = copeItem?.querySelector<HTMLButtonElement>('[data-experience-cope-btn]');
+
+	if (copeItem && copeButton) {
+		const experienceCopes: string[] = JSON.parse(copeItem.dataset.copes ?? '[]');
+		let experienceCopeIndex = 0;
+
+		copeButton.addEventListener('click', () => {
+			if (experienceCopes.length < 2) {
+				return;
+			}
+			let randomIndex = (experienceCopes.length * Math.random()) | 0;
+			while (randomIndex === experienceCopeIndex) {
+				randomIndex = (experienceCopes.length * Math.random()) | 0;
+			}
+			experienceCopeIndex = randomIndex;
+			if (copeItem.firstChild?.nodeType === Node.TEXT_NODE) {
+				copeItem.firstChild.textContent = experienceCopes[experienceCopeIndex]!;
+			}
+		});
+	}
+</script>

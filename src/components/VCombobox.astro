@@ -1,0 +1,283 @@
+---
+export interface ComboboxOption {
+	text: string;
+	value: string;
+}
+
+interface Props {
+	id: string;
+	label: string;
+	options: readonly (string | ComboboxOption)[];
+	value: string;
+}
+
+const { id, label, options, value } = Astro.props;
+
+const normalizedOptions: ComboboxOption[] = options.map((option) => (typeof option === 'string' ? { text: option, value: option } : option));
+const selectedOptionText = normalizedOptions.find((option) => option.value === value)?.text ?? value;
+---
+
+<div id={id} class="combobox-container" data-combobox data-value={value}>
+	<span id={`${id}-lbl`} data-combobox-label>
+		{label}
+	</span>
+	<div id={`${id}-combobox`} data-combobox-trigger aria-haspopup="listbox" role="combobox" tabindex="0" aria-expanded="false" aria-controls={`${id}-listbox`} aria-labelledby={`${id}-lbl`} aria-activedescendant="">
+		{selectedOptionText}
+	</div>
+	<ul id={`${id}-listbox`} data-combobox-listbox tabindex="-1" role="listbox" aria-labelledby={`${id}-lbl`} hidden>
+		{normalizedOptions.map((option, index) => (
+			<li id={`${id}-opt-${index}`} role="option" data-option-index={index} data-value={option.value} aria-selected={value === option.value ? 'true' : undefined} data-focused={value === option.value ? 'true' : undefined}>
+				{option.text}
+			</li>
+		))}
+	</ul>
+</div>
+
+<script>
+	function initCombobox(container: HTMLElement) {
+		const label = container.querySelector<HTMLElement>('[data-combobox-label]');
+		const trigger = container.querySelector<HTMLElement>('[data-combobox-trigger]');
+		const listbox = container.querySelector<HTMLElement>('[data-combobox-listbox]');
+		const options = Array.from(container.querySelectorAll<HTMLLIElement>('[role="option"]'));
+
+		if (!trigger || !listbox) {
+			return;
+		}
+
+		const triggerEl = trigger;
+		const listboxEl = listbox;
+
+		let isExpanded = false;
+		let currentValue = container.dataset.value ?? '';
+		let cursoredOverIndex: number | undefined;
+		let typeaheadTimeout: number | undefined;
+		let typeaheadBuffer = '';
+
+		function syncCursorToValue(val: string) {
+			cursoredOverIndex = undefined;
+			for (let i = 0; i < options.length; i++) {
+				if (options[i]!.dataset.value === val) {
+					cursoredOverIndex = i;
+					break;
+				}
+			}
+		}
+
+		function syncDOM() {
+			triggerEl.setAttribute('aria-expanded', String(isExpanded));
+			listboxEl.hidden = !isExpanded;
+
+			const activeDescendantId = isExpanded && cursoredOverIndex !== undefined ? (options[cursoredOverIndex]?.id ?? '') : '';
+			triggerEl.setAttribute('aria-activedescendant', activeDescendantId);
+
+			container.dataset.value = currentValue;
+
+			let selectedText = currentValue;
+			for (let i = 0; i < options.length; i++) {
+				const option = options[i]!;
+				const isSelected = option.dataset.value === currentValue;
+				if (isSelected) {
+					option.setAttribute('aria-selected', 'true');
+					selectedText = option.textContent ?? currentValue;
+				} else {
+					option.removeAttribute('aria-selected');
+				}
+
+				if (cursoredOverIndex === i) {
+					option.setAttribute('data-focused', 'true');
+				} else {
+					option.removeAttribute('data-focused');
+				}
+			}
+
+			triggerEl.textContent = selectedText;
+		}
+
+		function setValue(val: string, dispatchEvent: boolean) {
+			currentValue = val;
+			syncCursorToValue(val);
+			if (dispatchEvent) {
+				container.dispatchEvent(new CustomEvent('combobox-change', { detail: { value: val }, bubbles: true }));
+			}
+		}
+
+		// TODO should also scroll to option
+		function moveCursor(delta: number) {
+			if (options.length === 0) {
+				return;
+			}
+			if (cursoredOverIndex === undefined) {
+				cursoredOverIndex = 0;
+			} else {
+				cursoredOverIndex = Math.max(0, Math.min(cursoredOverIndex + delta, options.length - 1));
+			}
+			syncDOM();
+		}
+
+		function confirmOptionAndCollapse(index?: number) {
+			if (index !== undefined && options[index]) {
+				setValue(options[index].dataset.value ?? '', true);
+			}
+			isExpanded = false;
+			syncDOM();
+		}
+
+		function expandAndCursorOver(first: boolean) {
+			isExpanded = true;
+			if (cursoredOverIndex === undefined && options.length > 0) {
+				cursoredOverIndex = first ? 0 : options.length - 1;
+			}
+			syncDOM();
+		}
+
+		function expandOrSelectAndCollapse() {
+			if (isExpanded) {
+				confirmOptionAndCollapse(cursoredOverIndex);
+			} else {
+				isExpanded = true;
+				syncDOM();
+			}
+		}
+
+		function handleTypeahead(key: string) {
+			window.clearTimeout(typeaheadTimeout);
+			typeaheadBuffer += key.toLowerCase();
+
+			const index = options.findIndex((option) => (option.textContent ?? '').toLowerCase().startsWith(typeaheadBuffer));
+			if (index !== -1) {
+				cursoredOverIndex = index;
+				syncDOM();
+			}
+
+			typeaheadTimeout = window.setTimeout(() => {
+				typeaheadBuffer = '';
+			}, 1000);
+		}
+
+		syncCursorToValue(currentValue);
+		syncDOM();
+
+		label?.addEventListener('click', () => {
+			triggerEl.focus();
+		});
+
+		triggerEl.addEventListener('click', () => {
+			isExpanded = !isExpanded;
+			syncDOM();
+		});
+
+		triggerEl.addEventListener('blur', (event: FocusEvent) => {
+			if (isExpanded && !listboxEl.contains(event.relatedTarget as Node | null)) {
+				confirmOptionAndCollapse(cursoredOverIndex);
+			}
+		});
+
+		triggerEl.addEventListener('keydown', (e: KeyboardEvent) => {
+			let preventDefault = true;
+
+			if (e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+				handleTypeahead(e.key);
+				e.preventDefault();
+				return;
+			}
+
+			switch (e.key) {
+				case 'Escape': {
+					isExpanded = false;
+					syncDOM();
+					break;
+				}
+				case ' ':
+				case 'Enter': {
+					expandOrSelectAndCollapse();
+					break;
+				}
+				case 'ArrowDown': {
+					if (e.altKey) {
+						isExpanded = true;
+						syncDOM();
+					} else {
+						isExpanded ? moveCursor(1) : expandAndCursorOver(true);
+					}
+					break;
+				}
+				case 'ArrowUp': {
+					if (e.altKey && isExpanded) {
+						expandOrSelectAndCollapse();
+					} else {
+						isExpanded ? moveCursor(-1) : expandAndCursorOver(false);
+					}
+					break;
+				}
+				case 'Home': {
+					if (options.length > 0) {
+						cursoredOverIndex = 0;
+						syncDOM();
+					}
+					break;
+				}
+				case 'End': {
+					if (options.length > 0) {
+						cursoredOverIndex = options.length - 1;
+						syncDOM();
+					}
+					break;
+				}
+				default: {
+					preventDefault = false;
+				}
+			}
+
+			if (preventDefault) {
+				e.preventDefault();
+			}
+		});
+
+		for (const [index, option] of options.entries()) {
+			option.addEventListener('click', (event: MouseEvent) => {
+				event.stopPropagation();
+				confirmOptionAndCollapse(index);
+			});
+		}
+
+		container.addEventListener('combobox-set', (event: Event) => {
+			const detail = (event as CustomEvent<{ value?: string }>).detail;
+			if (detail && typeof detail.value === 'string') {
+				setValue(detail.value, false);
+				syncDOM();
+			}
+		});
+	}
+
+	for (const container of document.querySelectorAll<HTMLElement>('[data-combobox]')) {
+		initCombobox(container);
+	}
+</script>
+
+<style is:global>
+	@layer component {
+		.combobox-container {
+			position: relative;
+			width: fit-content;
+
+			[role='combobox'] {
+				cursor: pointer;
+				display: inline-block;
+			}
+
+			span {
+				margin-inline-end: 0.3rem;
+			}
+
+			ul {
+				position: absolute;
+				top: 100%;
+				right: 0;
+			}
+
+			li[role='option'][data-focused='true'] {
+				background-color: var(--clr-page-bg-dark);
+			}
+		}
+	}
+</style>

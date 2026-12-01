@@ -1,0 +1,49 @@
+---
+import { Font } from 'astro:assets';
+import type { Locale } from '../i18n';
+import { getLocaleConfig, getSwitchLocalePath, LOCALES } from '../i18n';
+import '../styles/index.css';
+import '../styles/reset.css';
+import '../skins/default.css';
+
+interface Props {
+	locale: Locale;
+	title?: string;
+	noindex?: boolean;
+}
+
+const { locale, title = 'Stanisław Perek', noindex = false } = Astro.props;
+const localeConfig = getLocaleConfig(locale);
+const site = Astro.site ?? new URL('https://asasinmode.com');
+---
+
+<!doctype html>
+<html lang={localeConfig.language} dir="ltr">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		{noindex && <meta name="robots" content="noindex, nofollow" />}
+		<script is:inline>
+			const colorScheme = localStorage.getItem('color-scheme');
+			document.documentElement.dataset.colorScheme = colorScheme || 'auto';
+			/* set globally to be accessed by skins */
+			function skinIsDarkMode() {
+				return document.documentElement.dataset.colorScheme === 'dark' || (document.documentElement.dataset.colorScheme !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+			}
+			function skinIsEn() {
+				return document.documentElement.lang === 'en-US';
+			}
+		</script>
+		<Font cssVariable="--font-atkinson-hyperlegible-next" preload />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="icon" href="/favicon_dark.svg" media="(prefers-color-scheme: dark)" type="image/svg+xml" />
+		<link rel="icon" href="/favicon.ico" />
+		<link rel="icon" href="/favicon_dark.ico" media="(prefers-color-scheme: dark)" />
+		{!noindex && LOCALES.map((entry) => <link rel="alternate" hreflang={entry.language} href={new URL(getSwitchLocalePath(Astro.url.pathname, entry.code), site).href} />)}
+		<slot name="head" />
+	</head>
+	<body>
+		<slot />
+	</body>
+</html>
