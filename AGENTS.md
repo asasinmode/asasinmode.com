@@ -14,7 +14,7 @@
 - **Dev-Only CV Route:** `src/pages/[...locale]/cv.astro` returns `[]` from `getStaticPaths()` when `!import.meta.env.DEV`, ensuring no CV HTML, `src/styles/cv.css`, or `src/i18n/locales/cv.json` is emitted into `dist/`.
   - Personal CV fields are injected via `astro:env/server` (`CV_IMAGE`, `CV_PHONE`, `CV_MID_2022`, `CV_LOCATION`, with placeholder defaults in `astro.config.ts`). Keep real values in local `.env` only — never commit them.
 - **CSS Cascade Layers & Skin:**
-  - `src/styles/index.css` declares `@layer reset, base, layout, component, page, skin;`. Keep layout/component styles in `<style is:global>` inside their explicit `@layer` so selectors stay un-mangled and layer precedence holds.
+  - `src/styles/index.css` declares `@layer reset, base, layout, component, page, skin, overrides;`. Keep layout/component styles in `<style is:global>` inside their explicit `@layer` so selectors stay un-mangled and layer precedence holds.
   - The site's visual/interactive skin lives separately in `src/skins/` (`default.css`, `index/default.ts`) and is hard-imported directly — do not add a runtime skin/theme manager.
 - **Fluid CSS Variables:** Local Astro integration `astro-fluid-variables.ts` (configured with `maxViewport: 1440` in `astro.config.ts`) scans `src/**/*.{css,astro,html}` for `--fluid-[f<min>-]<from>-<to>[-t<max>]` tokens and generates `:root` `clamp()` declarations automatically.
 - **Fonts & Assets:**

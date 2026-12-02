@@ -4,7 +4,34 @@ import EmptyLayout from '../layouts/EmptyLayout.astro';
 ---
 
 <EmptyLayout locale={DEFAULT_LOCALE} noindex>
-	<h1>code: 404</h1>
-	<p>message: -</p>
+	<h1 id="not-found-heading">404</h1>
+	<p id="not-found-message">page not found</p>
 	<a href="/">go back</a>
 </EmptyLayout>
+
+<style is:global>
+	@layer page {
+		body:has(> #not-found-heading) {
+			display: flex;
+			flex-direction: column;
+		}
+
+		#not-found-heading {
+			font-size: var(--fluid-48-78);
+			font-weight: 700;
+			text-align: center;
+			margin-block-start: var(--fluid-80-200);
+		}
+
+		#not-found-message {
+			font-size: var(--fluid-32-56);
+			text-align: center;
+		}
+
+		#not-found-message + a {
+			font-size: 1.5rem;
+			text-align: center;
+			margin-inline: auto;
+		}
+	}
+</style>
