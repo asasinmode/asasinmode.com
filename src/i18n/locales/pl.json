@@ -9,6 +9,11 @@
 	"copied": "skopiowane!",
 	"index": {
 		"wip": "prace w toku",
-		"experience": "doświadczenie"
+		"experience": "doświadczenie",
+		"tokens": {
+			"webDeveloper": "web developer",
+			"programmer": "programista",
+			"coding": "lubię tworzyć aplikacje"
+		}
 	}
 }
