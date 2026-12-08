@@ -79,12 +79,18 @@ const experienceCopes = tList('index.experienceList.copes');
 				</a>
 			</span>
 		</h2>
-		<ol id="experience-list">
+		<ol id="experience-list" data-timeline={t('index.timeline')}>
 			<li>
 				{t('index.experienceList.school')} <span>2018-2022</span>
 			</li>
 			<li>
-				{t('index.experienceList.developer')} <span>2022-2025</span>
+				{t('index.experienceList.developer')} <span>2022-2026</span>
+			</li>
+			<li>
+				<a target="_blank" href="https://github.com/asasinmode/lolcalc" rel="nofollow noreferrer">
+					lolcalc
+				</a>{' '}
+				<span>2026</span>
 			</li>
 			<li aria-live="polite" data-experience-cope data-copes={JSON.stringify(experienceCopes)}>
 				{experienceCopes[0]}

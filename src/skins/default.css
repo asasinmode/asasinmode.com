@@ -381,8 +381,8 @@
 			padding: 1.5rem;
 		}
 
-		@supports (background: hsl(from white h s l / 0.05)) {
-			background: hsl(from var(--clr-rainbow) h s l / 0.05);
+		@supports (background: hsl(from white h s l / 0.1)) {
+			background: hsl(from var(--clr-rainbow) h s l / 0.1);
 		}
 
 		h3 {
@@ -475,40 +475,57 @@
 	}
 
 	#experience-list {
-		background: light-dark(#e0e0e0, #191919);
+		--clr-calendar-bg: color-mix(in srgb, var(--clr-rainbow) 10%, var(--clr-page-bg));
+		--clr-calendar-header: color-mix(in srgb, var(--clr-rainbow) 19%, var(--clr-page-bg));
+		--clr-calendar-edge: color-mix(in srgb, var(--clr-rainbow) 26%, var(--clr-page-bg));
+		--clr-calendar-page-edge: color-mix(in srgb, var(--clr-calendar-edge) 90%, black);
+		--calendar-header-h: 4.5rem;
+		--calendar-bg: linear-gradient(to bottom, var(--clr-calendar-header) var(--calendar-header-h), var(--clr-calendar-bg) var(--calendar-header-h));
+		position: relative;
+		background: var(--calendar-bg);
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		grid-auto-rows: minmax(8rem, auto);
 		margin-inline: auto;
-		width: min(100%, 40rem);
+		margin-block-end: 3rem;
+		width: min(100% - 2rem, 40rem);
 		position: relative;
 		border-radius: 1rem;
-		padding: 1rem;
+		padding: 6rem 1rem 1rem 1rem;
 		gap: 1rem 1rem;
+		transform-style: preserve-3d;
+		transform: perspective(1800px) rotateY(-18deg) rotateX(12deg) translateX(calc(-1 * var(--fluid-8-18)));
+		box-shadow:
+			0 0 0 1px var(--clr-calendar-edge),
+			0.35rem 0.35rem 0.75rem light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.75));
 
-		@supports (background: hsl(from white h s l / 0.05)) {
-			background: hsl(from var(--clr-rainbow) h s l / 0.05);
+		&::before {
+			content: attr(data-timeline);
+			position: absolute;
+			color: var(--clr-rainbow);
+			text-align: center;
+			font-weight: 700;
+			letter-spacing: 0.05em;
+			font-size: 2rem;
+			text-transform: uppercase;
+			inset-block-start: calc(0.5 * var(--calendar-header-h));
+			inset-inline-start: 50%;
+			translate: -50% -50%;
 		}
 
-		&:before,
-		&:after {
+		&::after {
 			content: '';
 			position: absolute;
-			display: block;
-			background: inherit;
-			border-radius: 0.5rem 0.5rem 0 0;
-			width: 2rem;
-			height: 2rem;
-			top: 0;
-			transform: translateY(-100%);
-		}
-
-		&:before {
-			left: 10%;
-		}
-
-		&:after {
-			right: 10%;
+			inset: 0;
+			border-radius: inherit;
+			pointer-events: none;
+			z-index: -1;
+			background: var(--calendar-bg);
+			box-shadow:
+				0 0 0 1px var(--clr-calendar-page-edge),
+				0.4rem 0.4rem 0.9rem light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.6));
+			transform-origin: top;
+			transform: translateZ(-2px) rotateX(-30deg);
 		}
 
 		& > * {
@@ -518,27 +535,39 @@
 			height: 100%;
 			font-weight: 500;
 			padding: 0.75rem 0.5rem 0.5rem 0.25rem;
-			display: flex;
-			flex-direction: column;
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: minmax(0, 1fr) auto;
+			line-height: 1.1;
+			justify-items: center;
 			align-items: center;
-			line-height: 1.2;
 		}
 
 		span,
 		button {
 			display: block;
-			margin-block-start: auto;
+			text-align: end;
+			justify-self: end;
+			align-self: end;
 			font-weight: 400;
 			color: var(--clr-page-text-light);
+			font-size: var(--fluid-14-18);
 		}
 
 		span {
 			min-height: 1rem;
 		}
 
+		button {
+			background: light-dark(#e0e0e0, #191919);
+			padding: 0.2em 0.5em;
+			border-radius: 6px;
+		}
+
 		button:hover,
 		button:focus-visible {
 			color: inherit;
+			background: light-dark(#d0d0d0, #2f2f2f);
 		}
 	}
 

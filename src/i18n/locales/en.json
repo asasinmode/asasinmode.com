@@ -42,11 +42,13 @@
 			"note2": "I enjoy creating user-facing stuff that someone can interact with, or creating complicated logic that makes me feel smart. Despite it, I understand that not all of programming can be exciting and sometimes a job needs to get done"
 		},
 		"experienceAnchorSrOnly": "experience section anchor",
+		"timeline": "timeline",
 		"experienceList": {
 			"school": "vocational IT school",
 			"developer": "fullstack web developer",
+			"lolcalcDev": "{lolcalc} dev",
 			"copeButton": "cope",
-			"copes": ["I'm working on it 😓", "it's a marathon not a race 🗿", "just a matter of time 😉", "I'm getting there 😫"]
+			"copes": ["I'm working on it 😓", "it's a marathon not a race 🗿", "just a matter of time 😉", "I'm getting there 😫", "open to getting some 🫣"]
 		},
 		"webDev": {
 			"heading": "web dev",
