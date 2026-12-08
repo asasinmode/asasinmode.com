@@ -26,7 +26,7 @@
 
 - This repo uses project-local `vite-plus` (`vp`) for formatting (Oxfmt), linting (Oxlint), and type-checking, all configured in `vite.config.ts`. Do not add separate `.oxlintrc`, `.oxfmtrc`, ESLint, or Prettier config files.
 - **Astro vs. `vp` commands:** `vp dev` and `vp build` invoke raw Vite, not Astro. Always use the `package.json` scripts (`pnpm dev`, `pnpm build`, `pnpm preview`, or `pnpm exec vp run <script>`) for Astro commands.
-- **Verification:** Run `pnpm check` (`vp check`) and `pnpm build` after changes. Run `pnpm exec vp check --fix` to auto-format.
+- **Verification:** Run `pnpm check` (`vp check`) after changes. Run `pnpm exec vp check --fix` to auto-format.
 - **Astro + Oxc notes:** Oxfmt formats `.astro` files via `@astrojs/compiler-rs` (`fmt.astro: true`). Oxlint only lints `.astro` frontmatter (`--- ... ---`), not template markup.
 
 ## Code Style & Cross-Platform
